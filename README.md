@@ -1,5 +1,37 @@
 # Express Node Server + MySQL Setup Guide
 
+## Step 0: setup youor computer
+
+Install Homebrew
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+Install NVM
+
+```bash
+brew install nvm
+```
+
+Install Node 24
+
+```bash
+nvm install 24
+```
+
+Install MySQL
+
+```bash
+brew install mysql
+```
+
+Activate Mysql
+
+```bash
+brew service start mysql
+```
+
 ## Step 1: Initialize Project
 
 ```bash

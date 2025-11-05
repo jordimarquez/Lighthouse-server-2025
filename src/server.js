@@ -1,5 +1,7 @@
 // Import required packages
 import express from "express";
+import { createServer } from "http";
+import { Server } from "socket.io";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -13,6 +15,14 @@ dotenv.config();
 
 // Initialize Express application
 const app = express();
+// Create HTTP server and integrate Socket.io for real-time communication
+const httpServer = createServer(app);
+const io = new Server(httpServer, {
+  cors: {
+    origin: "*", // Configure this to your frontend URL in production
+    methods: ["GET", "POST"],
+  },
+});
 const PORT = process.env.PORT || 3000;
 
 // Initialize database and create tables if they don't exist
@@ -35,6 +45,35 @@ const limiter = rateLimit({
   max: 100, // Maximum 100 requests per windowMs
 });
 app.use(limiter);
+
+// In-memory store for active users
+const activeUsers = new Map();
+
+// Socket.io connection handling
+io.on("connection", (socket) => {
+  console.log(`User connected: ${socket.id}`);
+
+  // Handle user joining
+  socket.on("user-join", (userData) => {
+    activeUsers.set(socket.id, {
+      socketId: socket.id,
+      username: userData.username || "Anonymous",
+      joinedAt: new Date(),
+    });
+
+    // Broadcast updated user list to all connected clients
+    io.emit("users-update", Array.from(activeUsers.values()));
+    console.log(`Active users: ${activeUsers.size}`);
+  });
+
+  // Handle user disconnection
+  socket.on("disconnect", () => {
+    activeUsers.delete(socket.id);
+    io.emit("users-update", Array.from(activeUsers.values()));
+    console.log(`User disconnected: ${socket.id}`);
+    console.log(`Active users: ${activeUsers.size}`);
+  });
+});
 
 // Routes
 // Health check endpoint
